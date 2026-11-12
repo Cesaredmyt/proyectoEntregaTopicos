@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crear pedido</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pagina: #f4f4f5;
+      --fondo: #ffffff;
+      --seccion: #f7f7f8;
+      --texto: #171717;
+      --suave: #737373;
+      --borde: #e4e4e7;
+      --borde-fuerte: #d4d4d8;
+      --acento: #171717;
+      --ok: #15803d;
+      --ok-fondo: #f0fdf4;
+      --ok-borde: #bbf7d0;
+      --aviso: #92400e;
+      --aviso-fondo: #fffbeb;
+      --aviso-borde: #fcd34d;
+      --error: #b91c1c;
+      --error-fondo: #fef2f2;
+      --error-borde: #fecaca;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--texto);
+      background: var(--pagina);
+      line-height: 1.5;
+    }
+
+    /* La aplicación completa vive dentro de esta tarjeta redonda. */
+    .contenedor {
+      max-width: 1120px;
+      margin: 1.75rem auto;
+      padding: 1.75rem;
+      background: var(--fondo);
+      border: 1px solid var(--borde);
+      border-radius: 22px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 16px 40px rgba(0, 0, 0, 0.07);
+    }
+    @media (max-width: 640px) {
+      .contenedor { margin: 0.75rem; padding: 1rem; border-radius: 16px; }
+    }
+
+    /* ---------- Encabezado ---------- */
+    .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding-bottom: 1.1rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--borde); }
+    h1 { margin: 0; font-size: 1.3rem; font-weight: 700; letter-spacing: -0.01em; }
+    .estado { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+    .pastilla { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.8rem; border: 1px solid var(--borde); border-radius: 999px; background: var(--seccion); font-size: 0.8rem; font-weight: 600; color: var(--suave); transition: all 0.2s; }
+    .pastilla i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--borde-fuerte); }
+    .pastilla.ok { background: var(--ok-fondo); border-color: var(--ok-borde); color: var(--ok); }
+    .pastilla.ok i { background: var(--ok); }
+    .pastilla.mal { background: var(--error-fondo); border-color: var(--error-borde); color: var(--error); }
+    .pastilla.mal i { background: var(--error); }
+    .pastilla.revisando i { animation: pulso 1s infinite; }
+    @keyframes pulso { 50% { opacity: 0.3; } }
+
+    .boton.revisar { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.95rem 0.4rem 0.8rem; border-radius: 999px; background: var(--fondo); color: var(--texto); border: 1px solid var(--borde-fuerte); font-size: 0.8rem; font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+    .boton.revisar svg { width: 1rem; height: 1rem; flex: none; }
+    .boton.revisar:hover { background: var(--acento); border-color: var(--acento); color: #fff; }
+    .boton.revisar.cargando svg { animation: girar 0.8s linear infinite; }
+    @keyframes girar { to { transform: rotate(360deg); } }
+
+    .enlace { border: 0; background: none; padding: 0.3rem 0.4rem; color: var(--texto); font: inherit; font-size: 0.8rem; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--borde-fuerte); cursor: pointer; border-radius: 6px; }
+    .enlace:hover { text-decoration-color: var(--texto); }
+
+    /* ---------- Distribución ---------- */
+    .layout { display: grid; gap: 1.5rem; grid-template-columns: 1fr; align-items: start; }
+    @media (min-width: 980px) {
+      .layout { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); }
+      #panel { position: sticky; top: 1.25rem; }
+      /* El resultado tiene su propio scroll: no hace falta bajar toda la página para verlo completo. */
+      #panel .tarjeta {
+        max-height: max(20rem, calc(100vh - 9rem));
+        margin-bottom: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: var(--borde-fuerte) transparent;
+      }
+    }
+
+    /* Cada sección es un bloque con fondo propio, para que se note dónde empieza y termina. */
+    .tarjeta { background: var(--seccion); border: 1px solid var(--borde); border-radius: 16px; padding: 1.25rem 1.25rem 1.4rem; margin-bottom: 1.25rem; }
+    .tarjeta h2 { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 1.1rem; padding-bottom: 0.85rem; border-bottom: 1px solid var(--borde-fuerte); font-size: 0.98rem; font-weight: 600; }
+    .num { display: grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; background: var(--acento); color: #fff; font-size: 0.72rem; font-weight: 600; }
+
+    .ejemplos { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 1.1rem; }
+    .ejemplos span { font-size: 0.82rem; color: var(--suave); margin-right: 0.25rem; }
+
+    /* ---------- Campos ---------- */
+    .rejilla { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+    .campo label, .campo legend { display: block; margin-bottom: 0.35rem; font-size: 0.82rem; font-weight: 500; }
+    .campo fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+    .entrada { position: relative; }
+    .entrada input { width: 100%; padding: 0.6rem 3rem 0.6rem 0.8rem; border: 1px solid var(--borde-fuerte); border-radius: 10px; background: var(--fondo); color: var(--texto); font: inherit; font-size: 0.92rem; transition: border-color 0.15s, box-shadow 0.15s; }
+    .entrada input::placeholder { color: #a3a3a3; }
+    .entrada input:focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 3px rgba(23, 23, 23, 0.08); }
+    .entrada .unidad { position: absolute; right: 0.8rem; top: 50%; transform: translateY(-50%); font-size: 0.78rem; font-weight: 500; color: var(--suave); pointer-events: none; }
+    .ayuda { margin: 0.3rem 0 0; font-size: 0.76rem; color: var(--suave); }
+    .error { display: none; margin: 0.3rem 0 0; font-size: 0.76rem; font-weight: 500; color: var(--error); }
+    .campo.invalido .error { display: block; }
+    .campo.invalido .ayuda { display: none; }
+    .campo.invalido .entrada input { border-color: var(--error); background: var(--error-fondo); }
+    .campo.invalido .opciones .opcion span { border-color: var(--error); }
+    .calculado { padding: 0.6rem 0.8rem; border: 1px dashed var(--borde-fuerte); border-radius: 10px; font-size: 0.92rem; font-weight: 600; background: #efeff1; }
+    .calculado small { font-weight: 400; color: var(--suave); }
+
+    /* Opciones tipo botón (radios) */
+    .opciones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .opcion { position: relative; }
+    .opcion input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+    .opcion span { display: inline-block; padding: 0.4rem 0.85rem; border: 1px solid var(--borde-fuerte); border-radius: 999px; background: var(--fondo); font-size: 0.85rem; font-weight: 500; transition: all 0.15s; }
+    .opcion:hover span { border-color: var(--acento); }
+    .opcion input:checked + span { background: var(--acento); border-color: var(--acento); color: #fff; }
+    .opcion input:focus-visible + span { box-shadow: 0 0 0 3px rgba(23, 23, 23, 0.15); }
+
+    /* Tarjetas de modelo */
+    .modelos { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .modelo { position: relative; }
+    .modelo input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+    .modelo .caja { display: block; height: 100%; padding: 0.8rem; border: 1px solid var(--borde-fuerte); border-radius: 12px; background: var(--fondo); transition: all 0.15s; }
+    .modelo .caja strong { display: block; font-size: 0.88rem; font-weight: 600; }
+    .modelo .caja small { color: var(--suave); font-size: 0.76rem; }
+    .modelo:hover .caja { border-color: var(--acento); }
+    .modelo input:checked + .caja { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento); }
+    .modelo input:focus-visible + .caja { box-shadow: 0 0 0 1px var(--acento), 0 0 0 4px rgba(23, 23, 23, 0.12); }
+    .modelo input:disabled + .caja { opacity: 0.45; cursor: not-allowed; }
+
+    /* Interruptores */
+    .interruptores { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .interruptor { display: flex; align-items: center; gap: 0.75rem; padding: 0.65rem 0.8rem; border: 1px solid var(--borde-fuerte); border-radius: 12px; background: var(--fondo); cursor: pointer; }
+    .interruptor input { position: absolute; opacity: 0; }
+    .interruptor .pista { flex: none; width: 2.4rem; height: 1.4rem; border-radius: 999px; background: var(--borde-fuerte); position: relative; transition: background 0.2s; }
+    .interruptor .pista::after { content: ""; position: absolute; top: 0.18rem; left: 0.18rem; width: 1.04rem; height: 1.04rem; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+    .interruptor input:checked ~ .pista { background: var(--acento); }
+    .interruptor input:checked ~ .pista::after { transform: translateX(1rem); }
+    .interruptor input:focus-visible ~ .pista { box-shadow: 0 0 0 3px rgba(23, 23, 23, 0.15); }
+    .interruptor strong { display: block; font-size: 0.85rem; font-weight: 600; }
+    .interruptor small { color: var(--suave); font-size: 0.76rem; }
+
+    /* ---------- Botones ---------- */
+    .boton { border-radius: 10px; padding: 0.5rem 0.9rem; font: inherit; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s; }
+    .boton:active { transform: scale(0.98); }
+    .boton.secundario { background: var(--fondo); color: var(--texto); border: 1px solid var(--borde-fuerte); }
+    .boton.secundario:hover { background: var(--seccion); border-color: var(--acento); }
+    .boton.principal { width: 100%; padding: 0.9rem 1rem; background: var(--acento); color: #fff; border: 1px solid var(--acento); border-radius: 12px; font-size: 0.95rem; font-weight: 600; }
+    .boton.principal:hover { background: #000; }
+    .boton:disabled { opacity: 0.6; cursor: wait; }
+
+    /* ---------- Panel de resultado ---------- */
+    .vacio { text-align: center; padding: 2.5rem 1rem; color: var(--suave); }
+    .vacio p { margin: 0.25rem 0; font-size: 0.9rem; }
+    .vacio strong { color: var(--texto); font-weight: 600; }
+    .insignia { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.74rem; font-weight: 600; background: var(--ok-fondo); color: var(--ok); border: 1px solid var(--ok-borde); }
+    .plan-b .insignia { background: var(--aviso-fondo); color: var(--aviso); border-color: var(--aviso-borde); }
+    .folio { margin: 0.7rem 0 0.2rem; font-size: 0.78rem; color: var(--suave); }
+    .folio strong { display: block; font-size: 1.6rem; font-weight: 700; letter-spacing: 0.05em; color: var(--texto); }
+    .medio-final { margin: 1rem 0; padding: 0.9rem 1rem; border: 1px solid var(--borde-fuerte); border-radius: 12px; background: var(--fondo); }
+    .plan-b .medio-final { background: var(--aviso-fondo); border-color: var(--aviso-borde); }
+    .medio-final strong { display: block; font-size: 1.25rem; font-weight: 600; text-transform: capitalize; }
+    .medio-final span { color: var(--suave); font-size: 0.85rem; }
+    .dato { margin: 0.4rem 0; font-size: 0.88rem; }
+    .dato b { font-weight: 600; }
+    .caja-aviso { margin: 0.9rem 0; padding: 0.7rem 0.9rem; border-left: 3px solid var(--borde-fuerte); border-radius: 0 10px 10px 0; font-size: 0.85rem; background: var(--fondo); }
+    .plan-b .caja-aviso { border-left-color: var(--aviso-borde); background: var(--aviso-fondo); color: var(--aviso); }
+    .recorrido { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin: 0.9rem 0; font-size: 0.78rem; }
+    .recorrido .paso { padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--fondo); border: 1px solid var(--borde-fuerte); font-weight: 500; }
+    .recorrido .paso::first-letter { text-transform: uppercase; }
+    .recorrido .paso.fallo { border-color: var(--error); color: var(--error); }
+    .recorrido .flecha { color: var(--suave); }
+    details { margin-top: 0.7rem; border-top: 1px solid var(--borde-fuerte); padding-top: 0.7rem; }
+    summary { cursor: pointer; font-size: 0.85rem; font-weight: 500; }
+    pre { margin: 0.6rem 0 0; padding: 0.8rem; overflow-x: auto; border-radius: 10px; background: var(--fondo); border: 1px solid var(--borde); font-size: 0.74rem; }
+    .barras { margin: 0.5rem 0; }
+    .barra { display: grid; grid-template-columns: 5.5rem 1fr 2.5rem; align-items: center; gap: 0.5rem; margin: 0.25rem 0; font-size: 0.78rem; }
+    .barra .pista { height: 0.45rem; border-radius: 999px; background: var(--borde); overflow: hidden; }
+    .barra .lleno { height: 100%; background: var(--acento); border-radius: 999px; }
+    .barra.descartada { opacity: 0.6; text-decoration: line-through; }
+    .barra.descartada .lleno { background: var(--error); }
+    .barra span:last-child { text-align: right; color: var(--suave); }
+    ol.proceso { list-style: none; margin: 0.6rem 0 0; padding: 0; }
+    ol.proceso li { margin: 0 0 0.7rem; padding-left: 2rem; position: relative; font-size: 0.83rem; }
+    ol.proceso .n { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--fondo); border: 1px solid var(--borde-fuerte); font-size: 0.72rem; font-weight: 600; }
+    ol.proceso h3 { margin: 0; font-size: 0.85rem; font-weight: 600; }
+    ol.proceso p { margin: 0.15rem 0 0; color: var(--suave); }
+    ul.descartados { margin: 0.3rem 0 0; padding-left: 1.1rem; color: var(--error); }
+
+    /* ---------- Alertas (SweetAlert2) ---------- */
+    .swal2-popup { font-family: "Inter", system-ui, sans-serif; border-radius: 16px; }
+    .swal2-styled.swal2-confirm { border-radius: 10px; font-weight: 500; }
+  </style>
+</head>
+<body>
+  <div class="contenedor">
+    <header class="top">
+      <h1>Crear pedido</h1>
+      <div class="estado">
+        <span class="pastilla" data-servicio="pedidos"><i></i>Pedidos</span>
+        <span class="pastilla" data-servicio="recomendar"><i></i>Recomendar</span>
+        <button type="button" class="boton revisar" id="btn-salud">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+            <path d="M21 3v5h-5"/>
+            <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
+            <path d="M8 16H3v5"/>
+          </svg>
+          <span>Revisar servicios</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <form id="form-paquete" novalidate autocomplete="off">
+        <div class="ejemplos">
+          <span>Probar con un ejemplo:</span>
+          <button type="button" class="boton secundario" id="btn-noche">Ejemplo: noche (descarta dron)</button>
+          <button type="button" class="boton secundario" id="btn-dia">Ejemplo: tarde (dron)</button>
+          <button type="button" class="enlace" id="btn-limpiar">Limpiar formulario</button>
+        </div>
+
+        <section class="tarjeta">
+          <h2><span class="num">1</span>¿Qué modelo decide?</h2>
+          <div class="campo">
+            <div class="modelos" id="modelos">
+              <label class="modelo">
+                <input type="radio" name="modelo" value="arbol" checked>
+                <span class="caja"><strong>Árbol de decisión</strong><small>Un conjunto de preguntas. Rápido y fácil de explicar.</small></span>
+              </label>
+              <label class="modelo">
+                <input type="radio" name="modelo" value="bosque">
+                <span class="caja"><strong>Random Forest</strong><small>Muchos árboles que votan. Más pesado.</small></span>
+              </label>
+              <label class="modelo">
+                <input type="radio" name="modelo" value="red">
+                <span class="caja"><strong>Red neuronal</strong><small>Aprende patrones por capas.</small></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="tarjeta">
+          <h2><span class="num">2</span>El paquete</h2>
+          <div class="rejilla">
+            <div class="campo" data-campo="distancia_km">
+              <label for="distancia_km">Distancia al destino</label>
+              <div class="entrada"><input id="distancia_km" name="distancia_km" type="number" inputmode="decimal" step="any" placeholder="Ej. 12.5"><span class="unidad">km</span></div>
+              <p class="ayuda">Distancia por calle, no en línea recta.</p>
+              <p class="error"></p>
+            </div>
+            <div class="campo" data-campo="peso_kg">
+              <label for="peso_kg">Peso</label>
+              <div class="entrada"><input id="peso_kg" name="peso_kg" type="number" inputmode="decimal" step="any" placeholder="Ej. 0.5"><span class="unidad">kg</span></div>
+              <p class="ayuda">Con todo y empaque.</p>
+              <p class="error"></p>
+            </div>
+            <div class="campo" data-campo="largo_cm">
+              <label for="largo_cm">Largo</label>
+              <div class="entrada"><input id="largo_cm" name="largo_cm" type="number" inputmode="decimal" step="any" placeholder="Ej. 20"><span class="unidad">cm</span></div>
+              <p class="error"></p>
+            </div>
+            <div class="campo" data-campo="ancho_cm">
+              <label for="ancho_cm">Ancho</label>
+              <div class="entrada"><input id="ancho_cm" name="ancho_cm" type="number" inputmode="decimal" step="any" placeholder="Ej. 15"><span class="unidad">cm</span></div>
+              <p class="error"></p>
+            </div>
+            <div class="campo" data-campo="alto_cm">
+              <label for="alto_cm">Alto</label>
+              <div class="entrada"><input id="alto_cm" name="alto_cm" type="number" inputmode="decimal" step="any" placeholder="Ej. 10"><span class="unidad">cm</span></div>
+              <p class="error"></p>
+            </div>
+            <div class="campo">
+              <label>Volumen</label>
+              <div class="calculado" id="volumen-vista">— <small>se calcula solo</small></div>
+              <input type="hidden" id="volumen_l" name="volumen_l">
+              <p class="ayuda">Largo × ancho × alto ÷ 1000.</p>
+            </div>
+            <div class="campo" data-campo="valor_declarado_mxn">
+              <label for="valor_declarado_mxn">Valor declarado</label>
+              <div class="entrada"><input id="valor_declarado_mxn" name="valor_declarado_mxn" type="number" inputmode="decimal" step="any" placeholder="Ej. 800"><span class="unidad">MXN</span></div>
+              <p class="ayuda">Lo que vale el contenido.</p>
+              <p class="error"></p>
+            </div>
+          </div>
+          <div class="interruptores" style="margin-top: 1rem;">
+            <label class="interruptor">
+              <input type="checkbox" id="fragil" name="fragil">
+              <span class="pista"></span>
+              <span><strong>Frágil</strong><small>El contenido se puede romper.</small></span>
+            </label>
+            <label class="interruptor">
+              <input type="checkbox" id="refrigerado" name="refrigerado">
+              <span class="pista"></span>
+              <span><strong>Refrigerado</strong><small>Necesita cadena de frío.</small></span>
+            </label>
+          </div>
+        </section>
+
+        <section class="tarjeta">
+          <h2><span class="num">3</span>El envío</h2>
+          <div class="rejilla">
+            <div class="campo" data-campo="hora_salida">
+              <label for="hora_salida">Hora de salida</label>
+              <div class="entrada"><input id="hora_salida" name="hora_salida" type="number" inputmode="numeric" step="1" placeholder="Ej. 14"><span class="unidad">h</span></div>
+              <p class="ayuda" id="hora-vista">Un número de 0 a 23.</p>
+              <p class="error"></p>
+            </div>
+          </div>
+
+          <div class="rejilla" style="margin-top: 1rem; grid-template-columns: 1fr;">
+            <div class="campo" data-campo="prioridad">
+              <fieldset>
+                <legend>Prioridad</legend>
+                <div class="opciones">
+                  <label class="opcion"><input type="radio" name="prioridad" value="normal"><span>Normal</span></label>
+                  <label class="opcion"><input type="radio" name="prioridad" value="express"><span>Exprés</span></label>
+                  <label class="opcion"><input type="radio" name="prioridad" value="mismo_dia"><span>Mismo día</span></label>
+                </div>
+              </fieldset>
+              <p class="error"></p>
+            </div>
+            <div class="campo" data-campo="zona_destino">
+              <fieldset>
+                <legend>Zona del destino</legend>
+                <div class="opciones">
+                  <label class="opcion"><input type="radio" name="zona_destino" value="centro"><span>Centro</span></label>
+                  <label class="opcion"><input type="radio" name="zona_destino" value="residencial"><span>Residencial</span></label>
+                  <label class="opcion"><input type="radio" name="zona_destino" value="periferia"><span>Periferia</span></label>
+                  <label class="opcion"><input type="radio" name="zona_destino" value="rural"><span>Rural</span></label>
+                </div>
+              </fieldset>
+              <p class="error"></p>
+            </div>
+            <div class="campo" data-campo="clima">
+              <fieldset>
+                <legend>Clima</legend>
+                <div class="opciones">
+                  <label class="opcion"><input type="radio" name="clima" value="despejado"><span>Despejado</span></label>
+                  <label class="opcion"><input type="radio" name="clima" value="lluvia"><span>Lluvia</span></label>
+                  <label class="opcion"><input type="radio" name="clima" value="viento_fuerte"><span>Viento fuerte</span></label>
+                </div>
+              </fieldset>
+              <p class="error"></p>
+            </div>
+            <div class="campo" data-campo="trafico">
+              <fieldset>
+                <legend>Tráfico</legend>
+                <div class="opciones">
+                  <label class="opcion"><input type="radio" name="trafico" value="bajo"><span>Bajo</span></label>
+                  <label class="opcion"><input type="radio" name="trafico" value="medio"><span>Medio</span></label>
+                  <label class="opcion"><input type="radio" name="trafico" value="alto"><span>Alto</span></label>
+                </div>
+              </fieldset>
+              <p class="error"></p>
+            </div>
+          </div>
+        </section>
+
+        <button type="submit" class="boton principal" id="btn-enviar">Crear pedido</button>
+      </form>
+
+      <aside id="panel" aria-live="polite">
+        <div class="tarjeta">
+          <div class="vacio" id="vacio">
+            <p><strong>Aquí aparecerá tu pedido</strong></p>
+            <p>Llena el formulario o prueba con un ejemplo.</p>
+          </div>
+          <div id="resultado" hidden></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
+  <script>
+    // ---------------------------------------------------------------------
+    // Utilidades
+    // ---------------------------------------------------------------------
+    const $ = (selector, contexto) => (contexto || document).querySelector(selector);
+    const form = $("#form-paquete");
+    const btnEnviar = $("#btn-enviar");
+    const nombreServicio = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1);
+
+    // Crea un elemento sin usar innerHTML: el texto de los servicios se escribe como texto.
+    function h(etiqueta, atributos, ...hijos) {
+      const nodo = document.createElement(etiqueta);
+      Object.entries(atributos || {}).forEach(([clave, valor]) => {
+        if (clave === "class") nodo.className = valor;
+        else if (clave === "style") nodo.style.cssText = valor;
+        else nodo.setAttribute(clave, valor);
+      });
+      hijos.flat().forEach((hijo) => {
+        if (hijo === null || hijo === undefined || hijo === false) return;
+        nodo.append(hijo.nodeType ? hijo : document.createTextNode(String(hijo)));
+      });
+      return nodo;
+    }
+
+    // ---------------------------------------------------------------------
+    // Alertas (SweetAlert2). Si la librería no carga (sin internet), se usa alert().
+    // ---------------------------------------------------------------------
+    const Alerta = window.Swal
+      ? Swal.mixin({
+          background: "#ffffff",
+          color: "#171717",
+          confirmButtonColor: "#171717",
+        })
+      : null;
+
+    function toast(icono, texto) {
+      if (!Alerta) return;
+      Alerta.fire({ toast: true, position: "top-end", icon: icono, title: texto, showConfirmButton: false, timer: 3200, timerProgressBar: true });
+    }
+
+    function modal(icono, titulo, texto) {
+      if (!Alerta) { window.alert(titulo + "\n\n" + texto); return; }
+      Alerta.fire({ icon: icono, title: titulo, text: texto, confirmButtonText: "Entendido" });
+    }
+
+    function cargando(titulo, texto) {
+      if (!Alerta) return;
+      Alerta.fire({ title: titulo, text: texto, allowOutsideClick: false, allowEscapeKey: false, showConfirmButton: false, didOpen: () => Alerta.showLoading() });
+    }
+
+    function cerrarAlerta() { if (Alerta) Alerta.close(); }
+
+    // ---------------------------------------------------------------------
+    // Validaciones. Solo revisan que el dato esté bien escrito (formato y rangos).
+    // Las reglas del negocio (qué medio puede ir) siguen viviendo en el backend.
+    // ---------------------------------------------------------------------
+    const RANGOS = {
+      distancia_km: { min: 0.1, max: 1000, nombre: "La distancia" },
+      peso_kg: { min: 0.01, max: 1000, nombre: "El peso" },
+      largo_cm: { min: 1, max: 500, nombre: "El largo" },
+      ancho_cm: { min: 1, max: 500, nombre: "El ancho" },
+      alto_cm: { min: 1, max: 500, nombre: "El alto" },
+      valor_declarado_mxn: { min: 0, max: 1000000, nombre: "El valor" },
+      hora_salida: { min: 0, max: 23, entero: true, nombre: "La hora" },
+    };
+    const OPCIONES = ["prioridad", "zona_destino", "clima", "trafico"];
+
+    function mensajeDe(nombre) {
+      if (OPCIONES.includes(nombre)) {
+        return form.elements[nombre].value ? "" : "Elige una opción.";
+      }
+      const regla = RANGOS[nombre];
+      const texto = form.elements[nombre].value.trim();
+      if (texto === "") return "Este dato es obligatorio.";
+      const numero = Number(texto);
+      if (!Number.isFinite(numero)) return "Escribe solo números.";
+      if (regla.entero && !Number.isInteger(numero)) return "Debe ser un número entero, sin decimales.";
+      if (numero < regla.min) return regla.nombre + " debe ser de al menos " + regla.min + ".";
+      if (numero > regla.max) return regla.nombre + " no puede pasar de " + regla.max + ".";
+      return "";
+    }
+
+    function mostrarError(nombre) {
+      const campo = $('[data-campo="' + nombre + '"]');
+      const mensaje = mensajeDe(nombre);
+      campo.classList.toggle("invalido", mensaje !== "");
+      $(".error", campo).textContent = mensaje;
+      return mensaje === "";
+    }
+
+    function validarTodo() {
+      const nombres = Object.keys(RANGOS).concat(OPCIONES);
+      const malos = nombres.filter((nombre) => !mostrarError(nombre));
+      if (malos.length) {
+        const primero = $('[data-campo="' + malos[0] + '"]');
+        primero.scrollIntoView({ behavior: "smooth", block: "center" });
+        const entrada = $("input", primero);
+        if (entrada && entrada.type !== "radio") entrada.focus({ preventScroll: true });
+        toast("error", malos.length === 1 ? "Falta corregir 1 dato" : "Faltan por corregir " + malos.length + " datos");
+      }
+      return malos.length === 0;
+    }
+
+    // Se valida al salir de cada campo y, después, mientras se escribe.
+    const tocados = new Set();
+    Object.keys(RANGOS).forEach((nombre) => {
+      const entrada = form.elements[nombre];
+      entrada.addEventListener("blur", () => { tocados.add(nombre); mostrarError(nombre); });
+      entrada.addEventListener("input", () => { if (tocados.has(nombre)) mostrarError(nombre); });
+    });
+    OPCIONES.forEach((nombre) => {
+      form.querySelectorAll('input[name="' + nombre + '"]').forEach((radio) =>
+        radio.addEventListener("change", () => mostrarError(nombre)));
+    });
+
+    // ---------------------------------------------------------------------
+    // Cosas que se calculan solas mientras se escribe
+    // ---------------------------------------------------------------------
+    function actualizarVolumen() {
+      const largo = Number(form.elements.largo_cm.value);
+      const ancho = Number(form.elements.ancho_cm.value);
+      const alto = Number(form.elements.alto_cm.value);
+      const vista = $("#volumen-vista");
+      if (largo > 0 && ancho > 0 && alto > 0) {
+        const litros = Math.round((largo * ancho * alto) / 1000 * 100) / 100;
+        form.elements.volumen_l.value = litros;
+        vista.replaceChildren(litros + " L ", h("small", {}, "se calcula solo"));
+      } else {
+        form.elements.volumen_l.value = "";
+        vista.replaceChildren("— ", h("small", {}, "se calcula solo"));
+      }
+    }
+    ["largo_cm", "ancho_cm", "alto_cm"].forEach((nombre) =>
+      form.elements[nombre].addEventListener("input", actualizarVolumen));
+
+    function actualizarHora() {
+      const texto = form.elements.hora_salida.value.trim();
+      const hora = Number(texto);
+      const ayuda = $("#hora-vista");
+      if (texto !== "" && Number.isInteger(hora) && hora >= 0 && hora <= 23) {
+        ayuda.textContent = "Sale a las " + String(hora).padStart(2, "0") + ":00.";
+      } else {
+        ayuda.textContent = "Un número de 0 a 23.";
+      }
+    }
+    form.elements.hora_salida.addEventListener("input", actualizarHora);
+
+    // ---------------------------------------------------------------------
+    // Leer y llenar el formulario
+    // ---------------------------------------------------------------------
+    function leerPaquete() {
+      const datos = {};
+      new FormData(form).forEach((valor, clave) => { datos[clave] = valor; });
+      ["distancia_km", "peso_kg", "largo_cm", "ancho_cm", "alto_cm", "volumen_l", "valor_declarado_mxn", "hora_salida"]
+        .forEach((campo) => { datos[campo] = Number(datos[campo]); });
+      datos.fragil = form.elements.fragil.checked ? 1 : 0;
+      datos.refrigerado = form.elements.refrigerado.checked ? 1 : 0;
+      return datos;
+    }
+
+    function limpiarErrores() {
+      document.querySelectorAll(".campo.invalido").forEach((campo) => campo.classList.remove("invalido"));
+      tocados.clear();
+    }
+
+    function llenar(ejemplo) {
+      Object.entries(ejemplo).forEach(([clave, valor]) => {
+        if (clave === "fragil" || clave === "refrigerado") {
+          form.elements[clave].checked = valor === 1;
+        } else if (OPCIONES.includes(clave)) {
+          form.querySelector('input[name="' + clave + '"][value="' + valor + '"]').checked = true;
+        } else {
+          form.elements[clave].value = valor;
+        }
+      });
+      actualizarVolumen();
+      actualizarHora();
+      limpiarErrores();
+    }
+
+    const EJEMPLO_NOCHE = {
+      distancia_km: 12.64, peso_kg: 0.31, largo_cm: 11.7, ancho_cm: 7.6, alto_cm: 10.6,
+      valor_declarado_mxn: 4603, hora_salida: 3, fragil: 0, refrigerado: 0,
+      prioridad: "mismo_dia", zona_destino: "periferia", clima: "despejado", trafico: "medio",
+    };
+    const EJEMPLO_DIA = {
+      distancia_km: 8.95, peso_kg: 0.54, largo_cm: 17.3, ancho_cm: 10.7, alto_cm: 15.0,
+      valor_declarado_mxn: 789, hora_salida: 16, fragil: 0, refrigerado: 0,
+      prioridad: "normal", zona_destino: "periferia", clima: "despejado", trafico: "medio",
+    };
+
+    $("#btn-noche").addEventListener("click", () => { llenar(EJEMPLO_NOCHE); form.requestSubmit(); });
+    $("#btn-dia").addEventListener("click", () => { llenar(EJEMPLO_DIA); form.requestSubmit(); });
+    $("#btn-limpiar").addEventListener("click", () => {
+      form.reset();
+      actualizarVolumen();
+      actualizarHora();
+      limpiarErrores();
+      $("#resultado").hidden = true;
+      $("#vacio").hidden = false;
+    });
+
+    // ---------------------------------------------------------------------
+    // Panel de resultado
+    // ---------------------------------------------------------------------
+    function barras(ranking, descartados) {
+      const fuera = new Set((descartados || []).map((d) => d.medio));
+      return h("div", { class: "barras" }, ranking.map((item) => {
+        const porcentaje = Math.round(item.confianza * 100);
+        return h("div", { class: "barra" + (fuera.has(item.medio) ? " descartada" : "") },
+          h("span", {}, item.medio),
+          h("div", { class: "pista" }, h("div", { class: "lleno", style: "width:" + porcentaje + "%" })),
+          h("span", {}, porcentaje + "%"));
+      }));
+    }
+
+    function listaProceso(cuerpo) {
+      return h("ol", { class: "proceso" }, (cuerpo.proceso || []).map((paso) => {
+        const extra = [];
+        if (paso.ranking) extra.push(barras(paso.ranking, cuerpo.descartados));
+        if (paso.descartados && paso.descartados.length) {
+          extra.push(h("ul", { class: "descartados" }, paso.descartados.map((d) =>
+            h("li", {}, h("b", {}, d.medio), " (" + Math.round(d.confianza * 100) + "%): " + d.razon))));
+        }
+        return h("li", {},
+          h("span", { class: "n" }, paso.paso),
+          h("h3", {}, paso.titulo),
+          h("p", {}, paso.detalle),
+          extra);
+      }));
+    }
+
+    function pintarRecorrido(recorrido) {
+      const partes = [h("span", { class: "paso" }, "navegador")];
+      recorrido.forEach((nombre) => {
+        partes.push(h("span", { class: "flecha" }, "→"));
+        partes.push(h("span", { class: "paso" + (nombre.includes("sin respuesta") ? " fallo" : "") }, nombre));
+      });
+      return h("div", { class: "recorrido" }, partes);
+    }
+
+    function pintarResultado(cuerpo) {
+      const caja = $("#resultado");
+      const planB = Boolean(cuerpo.plan_b);
+      caja.className = planB ? "plan-b" : "";
+
+      const hijos = [
+        h("span", { class: "insignia" }, planB ? "Creado con plan B" : "Pedido creado"),
+        h("p", { class: "folio" }, "Folio", h("strong", {}, cuerpo.folio)),
+        h("div", { class: "medio-final" },
+          h("strong", {}, cuerpo.medio),
+          h("span", {}, cuerpo.plan ? cuerpo.plan.minutos + " min · " + cuerpo.plan.indicacion : "Medio asignado por defecto")),
+        h("p", { class: "dato" }, h("b", {}, "Motivo: "), cuerpo.motivo),
+      ];
+
+      if (cuerpo.modelo_nombre) hijos.push(h("p", { class: "dato" }, h("b", {}, "Modelo usado: "), cuerpo.modelo_nombre));
+
+      if (planB) {
+        hijos.push(h("div", { class: "caja-aviso" },
+          "El pedido se creó, pero sin la recomendación del modelo: el servicio Recomendar no estuvo disponible y se usó el plan B."));
+      } else if (cuerpo.corregido_por_reglas) {
+        hijos.push(h("div", { class: "caja-aviso" },
+          "El modelo prefería ", h("b", {}, cuerpo.preferido_por_modelo),
+          ", pero las reglas lo descartaron. El modelo sugiere, las reglas deciden."));
+      }
+
+      if (cuerpo.recorrido) hijos.push(pintarRecorrido(cuerpo.recorrido));
+
+      if (cuerpo.ranking) {
+        hijos.push(h("details", {}, h("summary", {}, "Ranking del modelo"), barras(cuerpo.ranking, cuerpo.descartados)));
+      }
+      if (cuerpo.proceso) {
+        hijos.push(h("details", {}, h("summary", {}, "Proceso paso a paso"), listaProceso(cuerpo)));
+      }
+      hijos.push(h("details", {}, h("summary", {}, "JSON completo"), h("pre", {}, JSON.stringify(cuerpo, null, 2))));
+
+      caja.replaceChildren(...hijos);
+      caja.hidden = false;
+      $("#vacio").hidden = true;
+      $("#panel .tarjeta").scrollTop = 0; // un pedido nuevo siempre se empieza a ver desde arriba
+      if (window.innerWidth < 980) caja.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // ---------------------------------------------------------------------
+    // Enviar el pedido (siempre al gateway, sin host ni puerto)
+    // ---------------------------------------------------------------------
+    form.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      if (!validarTodo()) return;
+
+      btnEnviar.disabled = true;
+      cargando("Creando el pedido…", "Consultando al modelo");
+      try {
+        const respuesta = await fetch("/pedidos", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(leerPaquete()),
+        });
+
+        // Si pedidos está apagado, el gateway responde con una página de error, no con JSON.
+        let cuerpo;
+        try {
+          cuerpo = await respuesta.json();
+        } catch (error) {
+          cuerpo = { error: "El gateway respondió " + respuesta.status + " sin datos. ¿Pedidos está apagado?" };
+        }
+        cerrarAlerta();
+
+        if (cuerpo.folio) {
+          pintarResultado(cuerpo);
+          if (cuerpo.plan_b) {
+            modal("warning", "Pedido creado con plan B",
+              "El servicio Recomendar no respondió, así que se asignó " + cuerpo.medio + " por defecto. Folio " + cuerpo.folio + ".");
+          } else {
+            toast("success", "Pedido " + cuerpo.folio + " creado");
+          }
+        } else {
+          let detalle = cuerpo.error || "Error desconocido";
+          if (cuerpo.detalle && cuerpo.detalle.campos) detalle += ". Faltan: " + cuerpo.detalle.campos.join(", ") + ".";
+          else if (cuerpo.detalle && cuerpo.detalle.error) detalle += ": " + cuerpo.detalle.error + ".";
+          modal("error", "No se creó el pedido (error " + respuesta.status + ")", detalle);
+        }
+      } catch (error) {
+        cerrarAlerta();
+        modal("error", "No se pudo llamar al gateway", String(error));
+      } finally {
+        btnEnviar.disabled = false;
+      }
+    });
+
+    // ---------------------------------------------------------------------
+    // Estado de los servicios
+    // ---------------------------------------------------------------------
+    async function pedirSalud(nombre) {
+      try {
+        const respuesta = await fetch("/salud/" + nombre);
+        if (!respuesta.ok) return { nombre, ok: false, texto: "no responde (HTTP " + respuesta.status + ")" };
+        return { nombre, ok: true, cuerpo: await respuesta.json() };
+      } catch (error) {
+        return { nombre, ok: false, texto: "no responde" };
+      }
+    }
+
+    async function revisarServicios(avisar) {
+      document.querySelectorAll(".pastilla").forEach((p) => { p.className = "pastilla revisando"; });
+      const boton = $("#btn-salud");
+      boton.classList.add("cargando");
+      boton.disabled = true;
+      const [resultados] = await Promise.all([
+        Promise.all([pedirSalud("pedidos"), pedirSalud("recomendar")]),
+        new Promise((resolver) => setTimeout(resolver, 700)), // para que se alcance a ver que está revisando
+      ]);
+      boton.classList.remove("cargando");
+      boton.disabled = false;
+
+      resultados.forEach((r) => {
+        $('.pastilla[data-servicio="' + r.nombre + '"]').className = "pastilla " + (r.ok ? "ok" : "mal");
+      });
+
+      // El selector se ajusta a los modelos que recomendar tiene instalados.
+      const recomendar = resultados.find((r) => r.nombre === "recomendar");
+      if (recomendar.ok) {
+        recomendar.cuerpo.modelos.forEach((m) => {
+          const radio = form.querySelector('input[name="modelo"][value="' + m.id + '"]');
+          if (!radio) return;
+          radio.disabled = !m.listo;
+          if (!m.listo && radio.checked) form.querySelector('input[name="modelo"][value="arbol"]').checked = true;
+        });
+      }
+
+      if (avisar) {
+        const caidos = resultados.filter((r) => !r.ok).map((r) => r.nombre);
+        if (caidos.length === 0) toast("success", "Los dos servicios responden");
+        else toast("warning", "No responde: " + caidos.map(nombreServicio).join(" y "));
+      }
+    }
+
+    $("#btn-salud").addEventListener("click", () => revisarServicios(true));
+    revisarServicios(false);
+  </script>
+</body>
+</html>
