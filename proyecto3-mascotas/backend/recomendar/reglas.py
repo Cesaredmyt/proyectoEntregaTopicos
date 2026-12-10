@@ -39,6 +39,8 @@ def cachorro_sin_vacunas(caso):
         return "urgente", "cachorro sin vacunas con signos compatibles con parvovirus"
 
 
+# Strategy: cada regla es una función con el mismo contrato (recibe el caso, devuelve nivel y razón).
+# Para agregar una regla se escribe la función y se pone en esta lista, sin cambiar nivel_minimo.
 REGLAS = [sangrado_o_convulsion, dificultad_para_respirar, cria_con_vomito_o_diarrea, sin_comer_ni_beber,
           gato_sin_comer, cachorro_sin_vacunas]
 

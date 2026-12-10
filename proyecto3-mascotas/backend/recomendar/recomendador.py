@@ -56,6 +56,9 @@ class ResultadoRecomendacion:
 
 
 class RecomendadorIA(ABC):
+    """Strategy: el contrato que cumple cualquier algoritmo (árbol, Random Forest o red neuronal).
+    Quien lo usa no sabe cuál es: se elige por clave en MODELOS y se puede cambiar sin tocar el resto."""
+
     @abstractmethod
     def sugerir(self, caso: dict) -> Sugerencia:
         pass
