@@ -35,6 +35,12 @@ El proyecto no tenía pruebas. Agregué dos grupos:
 - Publiqué la versión v1.0.0: Actions construyó el apk y lo dejó en Releases, para descargarlo desde GitHub en vez de pasarlo por chat.
 - Escribí el README de la raíz del repositorio: qué hay en cada carpeta, cómo levantar el proyecto, qué dirección usar según el dispositivo (navegador, emulador o celular) y cómo correr las pruebas.
 
+### Prueba en un Android físico
+
+- Probé la app en mi celular, fuera del emulador, que es la prueba que más se parece a como la usaría un dueño de mascota. Conecté la computadora al hotspot del celular, construí el apk con la IP de la computadora en esa red y abrí en el firewall de Windows el puerto 8080 del gateway.
+- En el celular recorrí el flujo completo: catálogo, recomendación del nivel de atención, registro y consulta por folio, asistente y plan B con `recomendar` apagado.
+- Para qué sirve: el emulador y el navegador esconden problemas que solo aparecen en un teléfono real, como la IP de la computadora, el firewall, el permiso de internet de Android o el tráfico `http` sin cifrar. Esta prueba demuestra que el mismo código de Flutter funciona en web y en Android, que es lo que pide el proyecto, y deja lista la forma de conectar el celular para la demo en vivo, sin depender del wifi de la escuela.
+
 ### Video de la demostración
 
 - Participé en la generación del video del proyecto (`docs/video/MascotasProyecto.mp4`), que sirve de respaldo si la demo en vivo falla.

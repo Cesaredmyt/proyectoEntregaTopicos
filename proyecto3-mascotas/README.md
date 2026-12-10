@@ -192,3 +192,16 @@ Caso: perro con picazón desde hace 30 horas, sin comer ni tomar agua.
 **Pregunta de urgencia: manda al recomendador**
 
 ![Pregunta de urgencia: manda al recomendador](docs/capturas/9-asistente-urgencia.jpg)
+
+## Capturas en Android físico
+
+App instalada en un celular real, con la computadora conectada al hotspot del celular y el apk construido con `--dart-define=URL_BASE=http://<IP de la computadora>:8080`.
+
+| | |
+|---|---|
+| ![Formulario de atención](docs/capturas/android/1-atencion-formulario.jpg) | ![Recomendación corregida por reglas](docs/capturas/android/2-recomendacion.jpg) |
+| **1. Formulario de atención** | **2. Recomendación:** el modelo dice normal y la regla de 24 horas la sube a prioritaria |
+| ![Asistente](docs/capturas/android/3-asistente.jpg) | ![Catálogo](docs/capturas/android/6-catalogo.jpg) |
+| **3. Asistente:** responde con el documento de horarios | **4. Catálogo:** búsqueda de "arena" |
+| ![Servicio caído](docs/capturas/android/4-servicio-caido.jpg) | ![Plan B](docs/capturas/android/5-plan-b.jpg) |
+| **5. Recomendar apagado:** el gateway sigue vivo y avisa que ese servicio no responde | **6. Plan B:** la solicitud se registra como urgente, con folio |
