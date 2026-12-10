@@ -129,7 +129,7 @@ Para sacar una versión: `git tag v1.0.0` y `git push origin v1.0.0`. Actions co
 
 ## GitHub Actions
 
-El archivo `.github/workflows/mascotas.yml` (en la raíz del repo) levanta el backend y lo prueba, y construye la web y el apk. Corre al subir cambios, al subir un tag `v*` o a mano desde la pestaña **Actions → Run workflow**; la web y el apk se descargan de ahí.
+El archivo `.github/workflows/mascotas-proyecto3.yml` (en la raíz del repo) levanta el backend y lo prueba, y construye la web y el apk. Corre al subir cambios, al subir un tag `v*` o a mano desde la pestaña **Actions → Run workflow**; la web y el apk se descargan de ahí.
 
 ## Capturas
 

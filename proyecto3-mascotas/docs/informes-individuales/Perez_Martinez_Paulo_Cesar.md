@@ -12,7 +12,7 @@ Revisé la documentación y el análisis de patrones contra el código, para que
 - Las reglas de la arquitectura se cumplen: Flutter solo conoce la dirección del gateway, solo `pedidos` toca la base y el asistente no decide urgencias, solo manda a Atención.
 - Los clientes entre servicios (`cliente_recomendar.py` y `clientes.py` del asistente) tienen tiempo de espera, que es lo que permite el plan B cuando `recomendar` no responde.
 - El gateway pone los encabezados CORS que necesita la web, y en Android están el permiso de red y el tráfico `http`.
-- La única diferencia que encontré: el README y `arquitectura.md` dicen que el workflow es `.github/workflows/mascotas.yml`, pero el archivo se llama `mascotas-proyecto3.yml`.
+- La única diferencia que encontré: el README y `arquitectura.md` decían que el workflow era `.github/workflows/mascotas.yml`, pero el archivo se llama `mascotas-proyecto3.yml`. Ya lo corregí en los dos documentos.
 
 ## Decisiones
 

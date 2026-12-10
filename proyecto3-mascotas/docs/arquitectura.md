@@ -175,7 +175,7 @@ flowchart LR
     class art,rel salida
 ```
 
-El archivo es `.github/workflows/mascotas.yml`. Para sacar una versión: `git tag v1.0.0` y `git push origin v1.0.0`.
+El archivo es `.github/workflows/mascotas-proyecto3.yml`. Para sacar una versión: `git tag v1.0.0` y `git push origin v1.0.0`.
 
 ## 8. Reglas de la arquitectura
 
