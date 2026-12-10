@@ -19,8 +19,8 @@ def cria_con_vomito_o_diarrea(caso):
 
 
 def sin_comer_ni_beber(caso):
-    if not caso["come_y_toma"] and caso["horas_sintoma"] > 24:
-        return "prioritaria", "más de 24 horas sin comer ni tomar agua"
+    if not caso["come_y_toma"] and caso["horas_sintoma"] >= 24:
+        return "prioritaria", "24 horas o más sin comer ni tomar agua"
 
 
 # Reglas por especie. La fuente dice quién está en riesgo; el nivel mínimo es decisión del proyecto.

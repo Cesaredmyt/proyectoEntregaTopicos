@@ -8,8 +8,8 @@ from django.views.decorators.http import require_GET, require_POST
 from . import cliente_recomendar, repositorio
 from .caso import leer_caso
 
-# Si recomendar no responde, el nivel más alto nunca queda por debajo de lo que exigen las reglas
-# (igual que en el proyecto de entregas la camioneta es el medio que nunca rompe una regla).
+# Si recomendar no responde, la solicitud se registra como urgente: es el único nivel que nunca
+# queda por debajo de lo que exigirían las reglas, aunque no se haya podido evaluar el caso.
 NIVEL_POR_DEFECTO = "urgente"
 
 

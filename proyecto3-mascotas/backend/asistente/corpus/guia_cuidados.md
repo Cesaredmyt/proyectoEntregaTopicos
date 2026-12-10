@@ -4,7 +4,7 @@ Nota: cuidados generales; no es un diagnóstico.
 
 ## Si tu mascota no quiere comer
 
-Anota desde cuándo no come y si sí toma agua. No le des medicamentos de personas. Un gato que lleva 24 horas sin comer debe ver al veterinario. Si no come ni toma agua por más de un día, llévala a consulta el mismo día. Mientras tanto, deja agua limpia a su alcance y no la obligues a comer a la fuerza. Fíjate si además tiene vómito, diarrea, está muy decaída o pudo haber comido algo que no debía, y cuéntalo en la consulta. En cachorros y gatitos no conviene esperar tanto, porque se debilitan más rápido que un adulto.
+Anota desde cuándo no come y si sí toma agua. No le des medicamentos de personas. Un gato que lleva 24 horas sin comer debe ver al veterinario. Si no come ni toma agua por 24 horas o más, llévala a consulta el mismo día. Mientras tanto, deja agua limpia a su alcance y no la obligues a comer a la fuerza. Fíjate si además tiene vómito, diarrea, está muy decaída o pudo haber comido algo que no debía, y cuéntalo en la consulta. En cachorros y gatitos no conviene esperar tanto, porque se debilitan más rápido que un adulto.
 
 ## Si tiene vómito o diarrea
 

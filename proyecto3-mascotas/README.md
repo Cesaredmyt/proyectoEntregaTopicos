@@ -1,5 +1,7 @@
 # Mascotas / veterinaria — Proyecto 3 (integración, web y móvil)
 
+[![Mascotas (Proyecto 3)](https://github.com/Cesaredmyt/proyectoEntregaTopicos/actions/workflows/mascotas-proyecto3.yml/badge.svg)](https://github.com/Cesaredmyt/proyectoEntregaTopicos/actions/workflows/mascotas-proyecto3.yml)
+
 Tópicos Selectos de Tecnologías Web y Móvil. Equipo:
 
 - Cesar Enrique Díaz Maldonado
@@ -130,6 +132,24 @@ Para sacar una versión: `git tag v1.0.0` y `git push origin v1.0.0`. Actions co
 ## GitHub Actions
 
 El archivo `.github/workflows/mascotas-proyecto3.yml` (en la raíz del repo) levanta el backend y lo prueba, y construye la web y el apk. Corre al subir cambios, al subir un tag `v*` o a mano desde la pestaña **Actions → Run workflow**; la web y el apk se descargan de ahí.
+
+Lo que revisa:
+
+- Pruebas de las reglas de seguridad (`backend/recomendar/test_reglas.py`).
+- Salud de los tres servicios, catálogo, recomendación, folio y asistente.
+- Plan B: apaga `recomendar`, registra una solicitud y revisa que quede `urgente`, con folio y `plan_b: true`. Luego lo vuelve a encender.
+- `flutter analyze` y `flutter test` (`app/test/modelos_test.dart`), y la construcción de la web y el apk.
+
+Para correr las pruebas en local:
+
+```bash
+cd backend/recomendar && python -m unittest -v
+cd app && flutter test
+```
+
+## Auditoría
+
+Última auditoría: con Claude Opus 5.5 y Claude Sonnet 5.5; 9 hallazgos confirmados en el código (2 parciales) y 3 falsos positivos. Detalle en [`docs/auditoria_ia.md`](docs/auditoria_ia.md).
 
 ## Capturas
 

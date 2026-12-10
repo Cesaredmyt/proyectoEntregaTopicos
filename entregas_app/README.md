@@ -1,17 +1,18 @@
 # entregas_app
 
-A new Flutter project.
+App Flutter de los retos de clase, cliente de la plataforma de entregas. Con `microservicios-entregas/` el gateway queda en el puerto 8080 (el valor por defecto de la app); con el `docker-compose.yml` de la raíz queda en el 8000.
 
-## Getting Started
+## Correr
 
-This project is a starting point for a Flutter application.
+```bash
+flutter pub get
+flutter run -d chrome --dart-define=URL_BASE=http://127.0.0.1:8080
+```
 
-A few resources to get you started if this is your first Flutter project:
+En el emulador de Android, `URL_BASE` es `http://10.0.2.2:8080`. En un celular físico es la IP de la computadora en la misma red.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Pruebas
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter test
+```

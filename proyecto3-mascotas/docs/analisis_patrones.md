@@ -80,7 +80,7 @@ Lo único que cambia entre las dos builds es `URL_BASE` (se fija al compilar) y 
 
 ## Un caso donde las reglas corrigen al modelo
 
-Perro de 36 meses, con picazón desde hace 30 horas y sin comer ni tomar agua. El modelo dice `normal` (82 %) porque la picazón casi no pesa, pero la regla de más de 24 horas sin comer ni beber lo sube a `prioritaria`. Las reglas solo pueden subir el nivel.
+Perro de 36 meses, con picazón desde hace 30 horas y sin comer ni tomar agua. El modelo dice `normal` (82 %) porque la picazón casi no pesa, pero la regla de 24 horas o más sin comer ni beber lo sube a `prioritaria`. Las reglas solo pueden subir el nivel.
 
 ## Qué pasa si se apaga un servicio
 

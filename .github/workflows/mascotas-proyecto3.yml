@@ -17,6 +17,9 @@ jobs:
         working-directory: proyecto3-mascotas/backend
     steps:
       - uses: actions/checkout@v4
+      - name: Pruebas de las reglas de seguridad
+        working-directory: proyecto3-mascotas/backend/recomendar
+        run: python3 -m unittest -v
       - run: docker compose up -d --build
       - name: Esperar a los servicios
         run: |
@@ -36,6 +39,18 @@ jobs:
           URL=http://127.0.0.1:8080/mascotas/asistente/
           curl -sf -H "Content-Type: application/json" -d '{"mensaje":"a que hora abren los sabados"}' $URL | grep horarios_clinica
           curl -sf -H "Content-Type: application/json" -d '{"mensaje":"tienen arena para gato"}' $URL | grep buscar_producto
+      - name: Plan B (recomendar apagado)
+        run: |
+          docker compose stop recomendar
+          CASO='{"especie":"perro","edad_meses":36,"sintoma":"picazon","horas_sintoma":2,"come_y_toma":1,"sangrado_convulsion":0,"vacunas_al_dia":1,"medicacion":"sin_medicacion"}'
+          CODIGO=$(curl -s -o plan_b.json -w '%{http_code}' -H "Content-Type: application/json" -d "$CASO" http://127.0.0.1:8080/mascotas/pedidos/)
+          cat plan_b.json
+          # pedidos responde 503, pero la solicitud queda registrada como urgente y con folio
+          test "$CODIGO" = "503"
+          jq -e '.plan_b == true and .nivel == "urgente" and (.folio | length > 0)' plan_b.json
+          curl -sf "http://127.0.0.1:8080/mascotas/pedidos/$(jq -r .folio plan_b.json)/" | jq -e '.plan_b == true'
+          docker compose start recomendar
+          curl -sf --retry 30 --retry-delay 3 --retry-all-errors http://127.0.0.1:8080/salud/recomendar
       - name: Registros si algo falla
         if: failure()
         run: docker compose logs
@@ -58,6 +73,7 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter analyze
+      - run: flutter test
       - run: flutter build web --release
       - run: flutter build apk --release --dart-define=URL_BASE=http://10.0.2.2:8080
       - uses: actions/upload-artifact@v4
